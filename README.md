@@ -5,8 +5,8 @@ MySQL Production ke PostgreSQL `datamart_dev`, schema `bronze_promas`, dengan me
 full daily snapshot. Data disalin mentah tanpa transformasi bisnis; kolom tambahan hanya
 tanggal snapshot dan batch ID.
 
-> Status: **Tahap 1 (Project Initialization)**. Kerangka project saja. Belum ada koneksi
-> database, pembuatan tabel, atau implementasi pipeline.
+> Status: **Tahap 2 (Database Connection)**. Modul koneksi MySQL dan PostgreSQL sudah ada.
+> Belum ada pembuatan tabel, penarikan data, atau pipeline.
 
 ## Prasyarat
 - Python 3.10 atau lebih baru
@@ -36,9 +36,21 @@ cp .env.example .env
 ```
 
 ## Menjalankan test
+Unit test memakai mock dan tidak menghubungi database.
 ```bash
 pytest
 ```
+
+## Cek koneksi (membutuhkan `.env` terisi)
+Hanya menjalankan SELECT, SHOW GRANTS, dan SET SESSION. Tidak menulis ke source maupun target.
+```bash
+python -m scripts.check_connections              # MySQL dan PostgreSQL
+python -m scripts.check_connections --mysql
+python -m scripts.check_connections --postgres
+```
+Exit code: `0` semua OK, `1` error koneksi/konfigurasi, `2` koneksi OK tetapi belum memenuhi
+syarat (akun MySQL belum terbukti read-only, atau privilege USAGE/CREATE schema kurang).
+Jika akun MySQL tidak terbukti read-only, penarikan data harus dihentikan sampai PIC mengonfirmasi.
 
 ## Struktur dan fungsi
 
@@ -46,8 +58,10 @@ pytest
 |---|---|
 | `config/settings.py` | Memuat konfigurasi dari environment variable (`.env`). Password tidak ikut tercetak. |
 | `config/tables.yaml` | Mapping tabel MySQL → PostgreSQL. Kosong sampai mapping direview. |
-| `database/mysql.py` | Koneksi MySQL source (read-only). Placeholder. |
-| `database/postgresql.py` | Koneksi PostgreSQL target. Placeholder. |
+| `database/mysql.py` | Koneksi MySQL source: SELECT 1, verifikasi database, SHOW GRANTS, deteksi privilege write. |
+| `database/postgresql.py` | Koneksi PostgreSQL target: SELECT 1, verifikasi database dan schema, privilege USAGE/CREATE, daftar tabel. |
+| `database/errors.py` | Kategori error koneksi dengan pesan tetap (tanpa credential). |
+| `scripts/check_connections.py` | CLI untuk menjalankan cek koneksi kedua database. |
 | `extractors/mysql_extractor.py` | Penarikan data per batch dari MySQL. Placeholder. |
 | `services/pipeline.py` | Orkestrasi pipeline per tanggal snapshot. Placeholder. |
 | `services/loader.py` | Pemuatan data ke bronze_promas. Placeholder. |

@@ -1,0 +1,4 @@
+# Mapping tabel MySQL PROMAS -> PostgreSQL bronze_promas.
+# Sengaja dikosongkan. Diisi setelah profiling metadata dan review mapping.
+# Jangan isi nama tabel/kolom/primary key tanpa dasar metadata MySQL.
+tables: []

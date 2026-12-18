@@ -1,0 +1,7 @@
+mysql-connector-python>=9.0
+psycopg[binary]>=3.2
+python-dotenv>=1.0
+PyYAML>=6.0
+tenacity>=9.0
+psutil>=6.0
+pytest>=8.0
